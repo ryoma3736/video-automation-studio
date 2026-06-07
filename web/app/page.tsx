@@ -1,19 +1,58 @@
-// Placeholder home — replaced by the Compose/History screens in Phase E.
-export default function Home() {
+import { SiteHeader } from "@/components/site-header";
+import { ComposeForm } from "@/components/compose-form";
+import { ProjectCard } from "@/components/project-card";
+import { prisma } from "@/lib/prisma";
+import { projectDTO } from "@/lib/serialize";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const rows = await prisma.project.findMany({
+    orderBy: { createdAt: "desc" },
+    include: {
+      output: true,
+      jobs: { orderBy: { createdAt: "desc" }, take: 1 },
+    },
+  });
+  const projects = rows.map(projectDTO);
+
   return (
-    <main className="mx-auto flex min-h-dvh max-w-6xl flex-col items-center justify-center px-6 text-center">
-      <p className="mb-5 text-sm font-medium tracking-wide text-faint">
-        VIDEO AUTOMATION STUDIO
-      </p>
-      <h1 className="font-display text-[length:var(--text-display)] font-semibold leading-[1.05] tracking-tight text-ink">
-        Compose your video.
-      </h1>
-      <p className="mt-6 max-w-md text-lg text-dim">
-        台本から、ナレーション付きの縦型ショート動画へ。ローカルで、静かに。
-      </p>
-      <div className="mt-10 inline-flex h-13 items-center justify-center rounded-[var(--radius-md)] bg-accent px-7 text-base font-medium text-white shadow-[var(--shadow-cta)]">
-        Generate
-      </div>
-    </main>
+    <div className="flex min-h-dvh flex-col">
+      <SiteHeader showNew={projects.length > 0} />
+
+      <main className="mx-auto w-full max-w-6xl flex-1 px-6">
+        {/* Compose — always the first thing you see */}
+        <section className="py-16 md:py-24">
+          <div className="mx-auto max-w-2xl">
+            <ComposeForm />
+          </div>
+        </section>
+
+        {/* History — only when there's work to remember */}
+        {projects.length > 0 && (
+          <section className="border-t border-border py-14">
+            <div className="flex items-end justify-between">
+              <h2 className="font-display text-2xl font-semibold tracking-tight text-ink">
+                これまでの作品
+              </h2>
+              <p className="text-sm text-faint">{projects.length} 件</p>
+            </div>
+            <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              {projects.map((p) => (
+                <ProjectCard key={p.id} p={p} />
+              ))}
+            </div>
+          </section>
+        )}
+      </main>
+
+      <footer className="border-t border-border">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6 text-sm text-faint">
+          <span>Video Automation Studio</span>
+          <span>ローカルで動く・台本から動画へ</span>
+        </div>
+      </footer>
+    </div>
   );
 }
