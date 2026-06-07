@@ -1,0 +1,19 @@
+# dependencies
+/node_modules
+
+# next
+/.next/
+/out/
+next-env.d.ts
+
+# prisma generated client + local db
+/lib/generated/prisma
+/prisma/*.db
+/prisma/*.db-journal
+
+# runtime data (projects: script.md, out/video.mp4, engine scratch)
+/.data/
+
+# misc
+.DS_Store
+*.tsbuildinfo
