@@ -236,6 +236,8 @@ program
   .option("--voice <voice>", "TTS voice (macOS say), e.g. Kyoko")
   .option("--templates <path>", "Templates JSON path")
   .option("--keep-intermediate", "Keep intermediate audio/video files", false)
+  .option("--short", "Condense to a vertical short (<= --max-sec) via LLM", false)
+  .option("--max-sec <n>", "Target max narration seconds for --short", "60")
   .action(async (scriptFile: string, options: any) => {
     try {
       const markdown = await fs.readFile(scriptFile, "utf-8");
@@ -248,6 +250,30 @@ program
         author: options.author,
       });
       const normalized = await scriptService.normalizeScript(script0);
+
+      if (options.short) {
+        const maxSec = parseInt(options.maxSec, 10) || 60;
+        const maxChars = Math.round(maxSec * 7); // ja ~7 chars/sec read speed
+        console.log(`🤖 [1.5/4] condense to <=${maxSec}s short (LLM / subscription)...`);
+        const { getDefaultLLMClient } = await import("../services/llmService.js");
+        const llm = getDefaultLLMClient();
+        const prompt =
+          `次の解説台本を、縦型ショート動画(最大約${maxSec}秒)向けに凝縮してください。\n` +
+          `- 日本語の話し言葉でテンポよく、最も重要な要点のみ\n` +
+          `- 全体で約${maxChars}文字以内（読み上げが${maxSec}秒以内になる長さ）\n` +
+          `- マークダウン見出しは2〜4個程度、各セクションは短く\n` +
+          `- 本文のみを出力（前置き・解説・コードフェンスは不要）\n\n` +
+          `---\n${normalized.normalized_markdown}\n---`;
+        const condensed = (await llm.complete(prompt)).trim();
+        if (condensed.length === 0) {
+          throw new Error("condense returned empty output");
+        }
+        normalized.normalized_markdown = condensed;
+        normalized.raw_markdown = condensed;
+        console.log(
+          `   condensed: ${condensed.length} chars (~${Math.round(condensed.length / 7)}s)`
+        );
+      }
 
       console.log("🤖 [2/4] segment (LLM / subscription)...");
       const sections = await scriptService.segmentScript(normalized);
