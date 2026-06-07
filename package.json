@@ -29,14 +29,21 @@
     "studio": "./dist/cli/index.js"
   },
   "dependencies": {
+    "@remotion/bundler": "^4.0.473",
+    "@remotion/renderer": "^4.0.473",
     "commander": "^11.1.0",
     "dotenv": "^17.4.2",
     "express": "^4.18.2",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "remotion": "^4.0.473",
     "uuid": "^9.0.1"
   },
   "devDependencies": {
     "@types/express": "^4.17.21",
     "@types/node": "^20.10.0",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
     "@types/uuid": "^9.0.7",
     "@typescript-eslint/eslint-plugin": "^6.13.0",
     "@typescript-eslint/parser": "^6.13.0",

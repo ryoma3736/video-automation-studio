@@ -1,0 +1,50 @@
+{
+  "title": "Video Automation Studio デモ",
+  "slides": [
+    {
+      "section_id": "s1",
+      "slides": [
+        {
+          "template": "title-slide",
+          "vars": {
+            "title": "Video Automation Studio",
+            "subtitle": "ローカル・サブスクで動く解説動画自動生成"
+          }
+        }
+      ]
+    },
+    {
+      "section_id": "s2",
+      "slides": [
+        {
+          "template": "bullet-hero",
+          "vars": {
+            "heading": "主な特徴",
+            "bullets": [
+              "台本Markdown から自動生成",
+              "Claude サブスクでローカル動作（従量課金キー不要）",
+              "Remotion で 9:16 動画をレンダリング"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "section_id": "s3",
+      "slides": [
+        {
+          "template": "quote",
+          "vars": {
+            "quote": "コードから、動画へ。",
+            "source": "Video Automation Studio"
+          }
+        }
+      ]
+    }
+  ],
+  "timings": [
+    { "lineId": "s1", "startSec": 0, "endSec": 3, "gapAfterSec": 0 },
+    { "lineId": "s2", "startSec": 3, "endSec": 8, "gapAfterSec": 0 },
+    { "lineId": "s3", "startSec": 8, "endSec": 12, "gapAfterSec": 0 }
+  ]
+}

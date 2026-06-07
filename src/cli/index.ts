@@ -219,6 +219,47 @@ program
   });
 
 /**
+ * video:render - Render a slidespec JSON to mp4 via Remotion (local, deterministic, no LLM)
+ */
+program
+  .command("video:render")
+  .description("Render a slidespec JSON to mp4 via Remotion (local, deterministic, no LLM)")
+  .argument("<specsFile>", "Path to JSON: { title, slides: SlideSpec[], timings: Timing[] }")
+  .requiredOption("-o, --output <path>", "Output mp4 path")
+  .option("--width <n>", "Output width px", "1080")
+  .option("--height <n>", "Output height px", "1920")
+  .option("--fps <n>", "Frames per second", "30")
+  .action(async (specsFile: string, options: any) => {
+    try {
+      const content = await fs.readFile(specsFile, "utf-8");
+      const data = JSON.parse(content);
+      // Lazy import so Remotion's heavy deps load only when actually rendering.
+      const { buildRenderProps, renderExplainerVideo } = await import(
+        "../services/videoRenderService.js"
+      );
+      const props = buildRenderProps(
+        { title: data.title },
+        data.slides ?? [],
+        data.timings ?? [],
+        {
+          width: parseInt(options.width, 10),
+          height: parseInt(options.height, 10),
+          fps: parseInt(options.fps, 10),
+        }
+      );
+      console.log(
+        `🎬 Rendering ${props.slides.length} slides (${props.width}x${props.height} @${props.fps}fps, ${props.totalDurationSec.toFixed(1)}s) -> ${options.output}`
+      );
+      await fs.mkdir(path.dirname(path.resolve(options.output)), { recursive: true });
+      const out = await renderExplainerVideo(props, options.output);
+      console.log(`✅ Rendered: ${out}`);
+    } catch (error: any) {
+      console.error(`❌ Error: ${error.message}`);
+      process.exit(1);
+    }
+  });
+
+/**
  * server:start - Start API server
  */
 program
