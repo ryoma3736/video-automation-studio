@@ -3,7 +3,7 @@
  * Provides structured prompts for each automation task
  */
 
-import { LLMTaskRequest, Section, TemplateDef } from "../types";
+import { LLMTaskRequest, Section, TemplateDef } from "../types/index.js";
 
 /**
  * Build prompt for script normalization

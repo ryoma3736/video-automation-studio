@@ -5,8 +5,8 @@
 
 import * as fs from "fs/promises";
 import * as path from "path";
-import { Script, Section, SlideSpec, RenderJob } from "../types";
-import { logger } from "../utils/logger";
+import { Script, Section, SlideSpec, RenderJob } from "../types/index.js";
+import { logger } from "../utils/logger.js";
 
 /**
  * Storage paths configuration

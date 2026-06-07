@@ -2,6 +2,35 @@
 
 AI駆動の解説動画自動生成プラットフォーム
 
+## 🚀 Quickstart — ローカル・サブスクで動くE2E (2026-06)
+
+台本Markdown 1本から、**ナレーション付き 9:16 縦型動画**をワンコマンドで生成します。
+LLM は **Anthropic サブスク（ローカルの `claude` CLI）** 経由、音声は **macOS `say`**、
+描画は **Remotion**、合成は **ffmpeg** — すべてローカル・**従量課金API不要**。
+
+```bash
+npm install
+npm run build
+
+# 解説動画（フル尺・9:16）
+node dist/cli/index.js make examples/sample-script.md -o out/video.mp4
+
+# ショート動画（LLMで≤60秒に凝縮）
+node dist/cli/index.js make examples/sample-script.md --short --max-sec 45 -o out/short.mp4
+
+# 解像度/fps指定（既定 1080x1920 @30fps）
+node dist/cli/index.js make script.md --width 1080 --height 1920 --fps 30 -o out/v.mp4
+```
+
+パイプライン: `normalize → (--short時 condense) → segment → slide-plan`（LLM=サブスク）
+→ `TTS(say) → Remotion render(concurrency=1) → ffmpeg mux`（ローカル）。
+
+**前提**: macOS / Node ≥ 20 / `ffmpeg`(brew) / `claude` CLI にサブスクでログイン済み
+(`claude login`)。`ANTHROPIC_API_KEY` を設定すると従量課金APIに切替わるため、
+サブスク利用時は未設定のままにしてください（`LLM_PROVIDER`/`LLM_MODEL` で明示制御可）。
+
+低レベルコマンド: `video:render <slidespec.json> -o out.mp4`（LLM非依存の決定論レンダ）。
+
 ## 概要
 
 Video Automation Studioは、台本（Markdown）から動画までの制作プロセスを半自動〜自動化するためのツールキットです。LLMを活用して、スクリプトの整形、セクション分割、スライド設計、動画オーケストレーションを行います。

@@ -12,7 +12,7 @@ import {
   ValidationError,
   ValidationWarning,
   SPEECH_DENSITY,
-} from "../types";
+} from "../types/index.js";
 
 /**
  * Validate a single slide unit against its template

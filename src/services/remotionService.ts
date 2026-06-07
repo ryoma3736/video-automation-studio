@@ -3,11 +3,11 @@
  * Handles Remotion code generation and video composition
  */
 
-import { Script, SlideSpec, Timing, AudioAsset } from "../types";
-import { buildLLMRequest, parseLLMResponse } from "../prompts";
-import { LLMClient, getDefaultLLMClient } from "./llmService";
-import { StorageService } from "./storageService";
-import { logger } from "../utils/logger";
+import { Script, SlideSpec, Timing, AudioAsset } from "../types/index.js";
+import { buildLLMRequest, parseLLMResponse } from "../prompts/index.js";
+import { LLMClient, getDefaultLLMClient } from "./llmService.js";
+import { StorageService } from "./storageService.js";
+import { logger } from "../utils/logger.js";
 import * as fs from "fs/promises";
 import * as path from "path";
 
