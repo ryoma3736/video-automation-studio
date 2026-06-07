@@ -3,7 +3,7 @@
  * Handles interactions with LLM providers (OpenAI, Anthropic)
  */
 
-import { logger } from "../utils/logger";
+import { logger } from "../utils/logger.js";
 
 export type LLMProvider = "openai" | "anthropic";
 

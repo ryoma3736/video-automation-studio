@@ -3,23 +3,35 @@
  * Handles script processing, normalization, and segmentation
  */
 
-import { Script, Section } from "../types";
-import { buildLLMRequest, parseLLMResponse } from "../prompts";
+import { Script, Section } from "../types/index.js";
+import { buildLLMRequest, parseLLMResponse } from "../prompts/index.js";
 import { v4 as uuidv4 } from "uuid";
-import { LLMClient, getDefaultLLMClient } from "./llmService";
-import { StorageService, getDefaultStorage } from "./storageService";
-import { logger } from "../utils/logger";
+import { LLMClient, getDefaultLLMClient } from "./llmService.js";
+import { StorageService, getDefaultStorage } from "./storageService.js";
+import { logger } from "../utils/logger.js";
 
 /**
  * Script Service Class
  */
 export class ScriptService {
-  private llmClient: LLMClient;
+  private llmClientInstance: LLMClient | null;
   private storage: StorageService;
 
   constructor(llmClient?: LLMClient, storage?: StorageService) {
-    this.llmClient = llmClient || getDefaultLLMClient();
+    // Lazily construct the LLM client on first use so that constructing a
+    // ScriptService (e.g. for non-LLM CLI commands) does not require API keys.
+    this.llmClientInstance = llmClient || null;
     this.storage = storage || getDefaultStorage();
+  }
+
+  /**
+   * Resolve the LLM client, constructing the default one on first access.
+   */
+  private get llmClient(): LLMClient {
+    if (!this.llmClientInstance) {
+      this.llmClientInstance = getDefaultLLMClient();
+    }
+    return this.llmClientInstance;
   }
 
   /**

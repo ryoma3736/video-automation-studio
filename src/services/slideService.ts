@@ -3,16 +3,20 @@
  * Handles slide planning, rendering, and asset management
  */
 
-import { Section, SlideSpec, TemplateDef, SlideUnit } from "../types";
-import { buildLLMRequest, parseLLMResponse } from "../prompts";
-import { validateSlideSpec } from "../validators";
-import { LLMClient, getDefaultLLMClient } from "./llmService";
-import { StorageService, getDefaultStorage } from "./storageService";
-import { logger } from "../utils/logger";
+import { Section, SlideSpec, TemplateDef, SlideUnit } from "../types/index.js";
+import { buildLLMRequest, parseLLMResponse } from "../prompts/index.js";
+import { validateSlideSpec } from "../validators/index.js";
+import { LLMClient, getDefaultLLMClient } from "./llmService.js";
+import { StorageService, getDefaultStorage } from "./storageService.js";
+import { logger } from "../utils/logger.js";
 import * as fs from "fs/promises";
 import * as path from "path";
+import { fileURLToPath } from "url";
 import { exec } from "child_process";
 import { promisify } from "util";
+
+// ESM equivalent of CommonJS __dirname for resolving bundled template paths.
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const execAsync = promisify(exec);
 

@@ -4,14 +4,16 @@
  * Command-line interface for script processing and slide generation
  */
 
+import "dotenv/config";
+
 import { Command } from "commander";
 import * as fs from "fs/promises";
 import * as path from "path";
-import { getDefaultScriptService } from "../services/scriptService";
-import { loadTemplates, getDefaultSlideService, generateMarpMarkdown } from "../services/slideService";
-import { getDefaultStorage } from "../services/storageService";
-import { startServer } from "../api/server";
-import { logger } from "../utils/logger";
+import { getDefaultScriptService } from "../services/scriptService.js";
+import { loadTemplates, getDefaultSlideService, generateMarpMarkdown } from "../services/slideService.js";
+import { getDefaultStorage } from "../services/storageService.js";
+import { startServer } from "../api/server.js";
+import { logger } from "../utils/logger.js";
 
 const program = new Command();
 

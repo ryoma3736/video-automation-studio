@@ -3,24 +3,33 @@
  * RESTful API for video automation studio
  */
 
+import "dotenv/config";
+
 import express, { Request, Response } from "express";
-import { getDefaultScriptService } from "../services/scriptService";
-import { loadTemplates, getDefaultSlideService } from "../services/slideService";
-import { getDefaultStorage } from "../services/storageService";
-import { logger } from "../utils/logger";
+import type { ScriptService } from "../services/scriptService.js";
+import { getDefaultScriptService } from "../services/scriptService.js";
+import type { SlideService } from "../services/slideService.js";
+import { loadTemplates, getDefaultSlideService } from "../services/slideService.js";
+import type { StorageService } from "../services/storageService.js";
+import { getDefaultStorage } from "../services/storageService.js";
+import { logger } from "../utils/logger.js";
 
 const app = express();
 app.use(express.json());
 
-// Initialize services
-const storage = getDefaultStorage();
-const scriptService = getDefaultScriptService();
-const slideService = getDefaultSlideService();
+// Services are resolved lazily so that importing this module (e.g. for `--help`
+// or tooling) does not eagerly construct the LLM client and require API keys.
+function storage(): StorageService {
+  return getDefaultStorage();
+}
 
-// Initialize storage on startup
-storage.initialize().catch((err) => {
-  logger.error("Failed to initialize storage", { error: err });
-});
+function scriptService(): ScriptService {
+  return getDefaultScriptService();
+}
+
+function slideService(): SlideService {
+  return getDefaultSlideService();
+}
 
 /**
  * POST /script/ingest
@@ -36,9 +45,9 @@ app.post("/script/ingest", async (req: Request, res: Response) => {
       });
     }
 
-    await storage.initialize();
-    const script = scriptService.createScript(title, markdown, { author, tags });
-    await scriptService.saveScript(script);
+    await storage().initialize();
+    const script = scriptService().createScript(title, markdown, { author, tags });
+    await scriptService().saveScript(script);
 
     return res.status(201).json({
       success: true,
@@ -71,15 +80,15 @@ app.post("/script/normalize", async (req: Request, res: Response) => {
       });
     }
 
-    await storage.initialize();
-    const script = await scriptService.loadScript(scriptId);
+    await storage().initialize();
+    const script = await scriptService().loadScript(scriptId);
     if (!script) {
       return res.status(404).json({
         error: "Script not found",
       });
     }
 
-    const normalizedScript = await scriptService.normalizeScript(script);
+    const normalizedScript = await scriptService().normalizeScript(script);
 
     return res.json({
       success: true,
@@ -109,8 +118,8 @@ app.post("/script/segment", async (req: Request, res: Response) => {
       });
     }
 
-    await storage.initialize();
-    const script = await scriptService.loadScript(scriptId);
+    await storage().initialize();
+    const script = await scriptService().loadScript(scriptId);
     if (!script) {
       return res.status(404).json({
         error: "Script not found",
@@ -123,7 +132,7 @@ app.post("/script/segment", async (req: Request, res: Response) => {
       });
     }
 
-    const sections = await scriptService.segmentScript(script);
+    const sections = await scriptService().segmentScript(script);
 
     return res.json({
       success: true,
@@ -153,8 +162,8 @@ app.post("/slides/plan", async (req: Request, res: Response) => {
       });
     }
 
-    await storage.initialize();
-    const sections = await scriptService.loadSections(scriptId);
+    await storage().initialize();
+    const sections = await scriptService().loadSections(scriptId);
     if (!sections) {
       return res.status(404).json({
         error: "Sections not found for script",
@@ -162,7 +171,7 @@ app.post("/slides/plan", async (req: Request, res: Response) => {
     }
 
     const templates = await loadTemplates(templatePath);
-    const slideSpecs = await slideService.planSlides(scriptId, sections, templates);
+    const slideSpecs = await slideService().planSlides(scriptId, sections, templates);
 
     return res.json({
       success: true,
@@ -184,8 +193,8 @@ app.post("/slides/plan", async (req: Request, res: Response) => {
  */
 app.get("/script/:id", async (req: Request, res: Response) => {
   try {
-    await storage.initialize();
-    const script = await scriptService.loadScript(req.params.id);
+    await storage().initialize();
+    const script = await scriptService().loadScript(req.params.id);
     if (!script) {
       return res.status(404).json({
         error: "Script not found",
@@ -211,8 +220,8 @@ app.get("/script/:id", async (req: Request, res: Response) => {
  */
 app.get("/sections/:scriptId", async (req: Request, res: Response) => {
   try {
-    await storage.initialize();
-    const sections = await scriptService.loadSections(req.params.scriptId);
+    await storage().initialize();
+    const sections = await scriptService().loadSections(req.params.scriptId);
     if (!sections) {
       return res.status(404).json({
         error: "Sections not found",

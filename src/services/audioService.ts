@@ -3,10 +3,14 @@
  * Handles TTS generation and audio processing
  */
 
-import { Script, Section, Timing } from "../types";
-import { logger } from "../utils/logger";
+import { Script, Section, Timing } from "../types/index.js";
+import { logger } from "../utils/logger.js";
 import * as fs from "fs/promises";
 import * as path from "path";
+import { fileURLToPath } from "url";
+
+// ESM equivalent of CommonJS __dirname for resolving bundled catalog paths.
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export type TTSProvider = "elevenlabs" | "openai" | "voipeak";
 

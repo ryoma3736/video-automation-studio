@@ -3,9 +3,9 @@
  * Manages video rendering jobs and their lifecycle
  */
 
-import { RenderJob } from "../types";
-import { StorageService, getDefaultStorage } from "./storageService";
-import { logger } from "../utils/logger";
+import { RenderJob } from "../types/index.js";
+import { StorageService, getDefaultStorage } from "./storageService.js";
+import { logger } from "../utils/logger.js";
 import { v4 as uuidv4 } from "uuid";
 import { exec } from "child_process";
 import { promisify } from "util";
