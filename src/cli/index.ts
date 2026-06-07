@@ -219,6 +219,75 @@ program
   });
 
 /**
+ * make - End-to-end: script.md -> narrated 9:16 mp4
+ *        LLM (normalize/segment/slidespec) via subscription (claude-local),
+ *        TTS (macOS say) + Remotion render + ffmpeg mux — all local.
+ */
+program
+  .command("make")
+  .description("End-to-end: script.md -> narrated 9:16 mp4 (LLM via subscription, local render+TTS)")
+  .argument("<scriptFile>", "Path to script markdown (.md)")
+  .requiredOption("-o, --output <path>", "Output mp4 path")
+  .option("-t, --title <title>", "Video title")
+  .option("-a, --author <author>", "Author")
+  .option("--width <n>", "Output width px", "1080")
+  .option("--height <n>", "Output height px", "1920")
+  .option("--fps <n>", "Frames per second", "30")
+  .option("--voice <voice>", "TTS voice (macOS say), e.g. Kyoko")
+  .option("--templates <path>", "Templates JSON path")
+  .option("--keep-intermediate", "Keep intermediate audio/video files", false)
+  .action(async (scriptFile: string, options: any) => {
+    try {
+      const markdown = await fs.readFile(scriptFile, "utf-8");
+      const title = options.title || path.basename(scriptFile, ".md");
+      const scriptService = getDefaultScriptService();
+      const slideService = getDefaultSlideService();
+
+      console.log("🤖 [1/4] normalize (LLM / subscription)...");
+      const script0 = scriptService.createScript(title, markdown, {
+        author: options.author,
+      });
+      const normalized = await scriptService.normalizeScript(script0);
+
+      console.log("🤖 [2/4] segment (LLM / subscription)...");
+      const sections = await scriptService.segmentScript(normalized);
+      console.log(`   sections: ${sections.length}`);
+
+      console.log("🤖 [3/4] slide plan (LLM / subscription)...");
+      const templates = await loadTemplates(options.templates);
+      const slideSpecs = await slideService.planSlides(normalized.id, sections, templates);
+      const specBySection = new Map(slideSpecs.map((sp) => [sp.section_id, sp]));
+
+      const makeSections = sections.map((sec: any) => {
+        const sp = specBySection.get(sec.id);
+        if (!sp || !sp.slides || sp.slides.length === 0) {
+          throw new Error(`No slides planned for section ${sec.id}`);
+        }
+        return { id: sec.id, narration: sec.text, slides: sp.slides };
+      });
+
+      console.log("🎬 [4/4] TTS + render + mux (local)...");
+      const { makeVideo } = await import("../services/videoMakeService.js");
+      const res = await makeVideo(makeSections, options.output, {
+        title,
+        voice: options.voice,
+        style: {
+          width: parseInt(options.width, 10),
+          height: parseInt(options.height, 10),
+          fps: parseInt(options.fps, 10),
+        },
+        keepIntermediate: options.keepIntermediate,
+      });
+      console.log(
+        `✅ Done: ${res.outPath} (${res.durationSec.toFixed(1)}s, ${res.sections} sections, ${res.slides} slides)`
+      );
+    } catch (error: any) {
+      console.error(`❌ Error: ${error.message}`);
+      process.exit(1);
+    }
+  });
+
+/**
  * video:render - Render a slidespec JSON to mp4 via Remotion (local, deterministic, no LLM)
  */
 program
