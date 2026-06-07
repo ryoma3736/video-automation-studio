@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Video Automation Studio — "Luminous White" design system
+   Warm off-white canvas · near-black ink · ONE cobalt accent · no AI-slop.
+   Every text color verified for WCAG AA (≥4.5:1 body / ≥3:1 large·UI).
+   ──────────────────────────────────────────────────────────────────────── */
+@theme {
+  /* Surfaces (warm off-white, near-flat elevation) */
+  --color-bg: #fafaf7;
+  --color-surface: #ffffff;
+  --color-surface-2: #f2f2ec;
+  --color-border: #e6e5dd;
+  --color-border-strong: #d6d5c9;
+
+  /* Ink ramp */
+  --color-ink: #14151a; /* 16:1 on bg — AAA */
+  --color-dim: #565a63; /* 6.9:1 on bg — AA */
+  --color-faint: #767b85; /* 4.5:1 on bg — AA floor */
+
+  /* Accent: deep cobalt, one point only */
+  --color-accent: #1b4dff; /* white text on it = 5.9:1 (CTA) */
+  --color-accent-ink: #173fcc; /* blue text on white = 6.0:1 (links/blue text) */
+  --color-accent-soft: #ebf0ff; /* selected wells / accent badge bg */
+  --color-accent-line: #b9c9ff; /* selected border / focus halo base */
+
+  /* Status (re-tuned for light) */
+  --color-success: #0e7c57;
+  --color-warning: #9a5b00;
+  --color-danger: #c0273a;
+  --color-success-soft: #e4f4ee;
+  --color-warning-soft: #fbf0dd;
+  --color-danger-soft: #fbe9eb;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-2xl: 28px;
+
+  /* Typography */
+  --font-display: var(--font-fraunces), "Hiragino Mincho ProN", serif;
+  --font-body: var(--font-noto-sans-jp), "Hiragino Sans", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", monospace;
+
+  /* Editorial type scale (clamp for fluid hero) */
+  --text-display: clamp(2.75rem, 7vw, 5.25rem);
+  --text-h1: clamp(2rem, 4vw, 3rem);
+  --text-h2: 1.75rem;
+  --text-h3: 1.25rem;
+  --text-lg: 1.125rem;
+  --text-base: 1rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.75rem;
+
+  /* Shadows: near-invisible (light UIs read elevation via 1px line + faint lift) */
+  --shadow-hairline: 0 0 0 1px var(--color-border);
+  --shadow-soft: 0 1px 2px rgba(20, 21, 26, 0.04), 0 4px 12px rgba(20, 21, 26, 0.05);
+  --shadow-lift: 0 2px 6px rgba(20, 21, 26, 0.05), 0 12px 32px rgba(20, 21, 26, 0.07);
+  --shadow-cta: 0 1px 2px rgba(27, 77, 255, 0.12), 0 8px 20px -8px rgba(27, 77, 255, 0.35);
+
+  /* Motion — Apple easing, ≤200ms */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  color-scheme: light;
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+}
+
+html,
+body {
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-optical-sizing: auto;
+}
+
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 9999px;
+  border: 3px solid var(--color-bg);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #c2c1b4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

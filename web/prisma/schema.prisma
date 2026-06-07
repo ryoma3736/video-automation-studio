@@ -1,0 +1,60 @@
+// Prisma schema — Video Automation Studio Web UI
+// SQLite (better-sqlite3 driver adapter). Enums are string columns validated by
+// zod at the route boundary (SQLite has no native enum), per the sibling app.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Project {
+  id             String   @id @default(cuid())
+  title          String
+  scriptMarkdown String // raw input markdown (source of truth; written to script.md for `make`)
+  status         String   @default("draft") // draft | processing | done | error
+  mode           String   @default("full") // full | short  (--short flag)
+  maxSec         Int      @default(60) // --max-sec (used when mode=short)
+  width          Int      @default(1080) // --width
+  height         Int      @default(1920) // --height
+  fps            Int      @default(30) // --fps
+  voice          String? // --voice (macOS say voice; null = system default)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  output Output?
+  jobs   Job[]
+}
+
+model Job {
+  id         String    @id @default(cuid())
+  projectId  String
+  project    Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  status     String    @default("queued") // queued | running | done | error
+  progress   Int       @default(0) // 0..100
+  stage      String? // mapped UI stage key (normalize|condense|segment|plan|render|mux|done)
+  log        String    @default("") // rolling stdout tail
+  error      String?
+  startedAt  DateTime?
+  finishedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([projectId])
+  @@index([projectId, createdAt])
+}
+
+model Output {
+  id          String   @id @default(cuid())
+  projectId   String   @unique
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  path        String // absolute path to out/video.mp4
+  durationSec Float // from `✅ Done:` line
+  sections    Int // from `✅ Done:` line
+  slides      Int // from `✅ Done:` line
+  width       Int
+  height      Int
+  createdAt   DateTime @default(now())
+}
